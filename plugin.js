@@ -164,6 +164,8 @@ export async function episodes(ref) {
     title: seriesTitle,
     poster: posterM ? clean(posterM[1]) : undefined,
   };
+  const castNames = castFromElenco(html);
+  if (castNames.length) series.overview = "⭐ Actores: " + castNames.join(", ");
   const byKey = new Map();
   const re = /<a href="https:\/\/www\.cinecalidad\.am\/ver-el-episodio\/([^"/]+)-(\d+)x(\d+)\/"[^>]*>([\s\S]*?)<\/a>/gi;
   let m;
@@ -184,6 +186,39 @@ export async function episodes(ref) {
   }
   const list = Array.from(byKey.values()).sort((a, b) => a.season - b.season || a.number - b.number);
   return { series, episodes: list };
+}
+
+function castFromElenco(html) {
+  const out = [];
+  const seen = new Set();
+  const idx = html.indexOf("Elenco:");
+  const slice = idx >= 0 ? html.slice(idx, idx + 3000) : html;
+  const re = /href="https:\/\/www\.cinecalidad\.am\/reparto\/([^"/]+)\/"[^>]*>([^<]+)</g;
+  let m;
+  while ((m = re.exec(slice)) !== null) {
+    const name = clean(m[2]);
+    if (name && !seen.has(m[1])) {
+      seen.add(m[1]);
+      out.push(name);
+    }
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+export async function details(ref) {
+  const html = await fetchText(ref);
+  const titleM = html.match(/<meta property="og:title" content="([^"]+)"/i) || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  let title = titleM ? clean(titleM[1]) : "";
+  title = title.replace(/^Ver online gratis\s+/i, "").replace(/^Ver\s+/i, "").replace(/\s+\|\s*Cinecalidad.*$/i, "").trim();
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
+  const names = castFromElenco(html);
+  const out = {
+    title,
+    poster: posterM ? clean(posterM[1]) : undefined,
+  };
+  if (names.length) out.overview = "⭐ Actores: " + names.join(", ");
+  return out;
 }
 
 // ---------- Reproductor ----------
