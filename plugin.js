@@ -88,15 +88,27 @@ function parseCards(html) {
 
 export async function search(query) {
   const q = query && typeof query === "object" ? query.q : query;
-  if (!q || !String(q).trim()) return [];
+  if (!q || !String(q).trim()) {
+    const html = await fetchText("/ver-pelicula/");
+    return parseCards(html).slice(0, 24);
+  }
   const html = await fetchText("/?s=" + encodeURIComponent(String(q).trim()));
   return parseCards(html);
 }
 
 export async function home() {
-  const html = await fetchText("/");
-  const items = parseCards(html).slice(0, 24);
-  return items.length ? [{ id: "latest", title: "Últimos agregados", ref: "/ver-pelicula/", items }] : [];
+  const rows = [];
+  try {
+    const html = await fetchText("/ver-pelicula/");
+    const items = parseCards(html).slice(0, 24);
+    if (items.length) rows.push({ id: "peliculas", title: "Películas", ref: "/ver-pelicula/", items });
+  } catch (e) {}
+  try {
+    const html = await fetchText("/ver-serie/");
+    const items = parseCards(html).slice(0, 24);
+    if (items.length) rows.push({ id: "series", title: "Series", ref: "/ver-serie/", items });
+  } catch (e) {}
+  return rows;
 }
 
 export async function categories() {
