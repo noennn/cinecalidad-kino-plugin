@@ -88,12 +88,16 @@ function parseCards(html) {
 
 export async function search(query) {
   const q = query && typeof query === "object" ? query.q : query;
-  if (!q || !String(q).trim()) {
+  const term = q ? String(q).trim() : "";
+  if (!term || term === "undefined" || term === "null") {
     const html = await fetchText("/ver-pelicula/");
     return parseCards(html).slice(0, 24);
   }
-  const html = await fetchText("/?s=" + encodeURIComponent(String(q).trim()));
-  return parseCards(html);
+  const html = await fetchText("/?s=" + encodeURIComponent(term));
+  const items = parseCards(html);
+  if (items.length) return items;
+  const fallback = await fetchText("/ver-pelicula/");
+  return parseCards(fallback).slice(0, 24);
 }
 
 export async function home() {
