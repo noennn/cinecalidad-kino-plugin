@@ -168,7 +168,6 @@ export async function episodes(ref) {
   const castNames = castFromElenco(html);
   if (castNames.length) {
     series.overview = "⭐ Actores: " + castNames.join(", ");
-    series.title += " ⭐ " + castNames[0];
   }
   const byKey = new Map();
   const re = /<a href="https:\/\/www\.cinecalidad\.am\/ver-el-episodio\/([^"/]+)-(\d+)x(\d+)\/"[^>]*>([\s\S]*?)<\/a>/gi;
@@ -276,7 +275,7 @@ export async function details(ref) {
   const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
   const names = castFromElenco(html);
   const out = {
-    title: title + (names.length ? " ⭐ " + names[0] : ""),
+    title,
     poster: posterM ? clean(posterM[1]) : undefined,
   };
   if (names.length) out.overview = "⭐ Actores: " + names.join(", ");
