@@ -1,0 +1,27 @@
+{
+  "id": "cinecalidad",
+  "name": "Cinecalidad",
+  "version": "1.0.0",
+  "apiVersion": 14,
+  "entry": "plugin.js",
+  "description": "Películas y series en español latino desde cinecalidad.am",
+  "author": "community",
+  "homepage": "https://www.cinecalidad.am",
+  "hosts": [
+    "www.cinecalidad.am",
+    "cinecalidad.am",
+    "image.tmdb.org",
+    "vimeos.net",
+    "videoapp.zip"
+  ],
+  "capabilities": [
+    "search",
+    "home",
+    "browse",
+    "episodes",
+    "resolve"
+  ],
+  "browser": true,
+  "streamHosts": "any",
+  "color": "#FFBF47"
+}
