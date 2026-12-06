@@ -81,6 +81,7 @@ function parseCards(html) {
     };
     if (imgM) item.poster = clean(imgM[1]);
     if (yearM) item.year = yearM[1];
+    item.open = { screen: { route: "title", args: { ref: item.ref } } };
     out.push(item);
   }
   return out;
@@ -207,6 +208,64 @@ function castFromElenco(html) {
     if (out.length >= 5) break;
   }
   return out;
+}
+
+function castItemsFromElenco(html) {
+  const out = [];
+  const seen = new Set();
+  const idx = html.indexOf("Elenco:");
+  const slice = idx >= 0 ? html.slice(idx, idx + 3000) : html;
+  const re = /href="https:\/\/www\.cinecalidad\.am\/reparto\/([^"/]+)\/"[^>]*>([^<]+)</g;
+  let m;
+  while ((m = re.exec(slice)) !== null) {
+    const name = clean(m[2]);
+    if (name && !seen.has(m[1])) {
+      seen.add(m[1]);
+      out.push({ slug: m[1], name });
+    }
+    if (out.length >= 5) break;
+  }
+  return out;
+}
+
+export async function screen({ route, args } = {}) {
+  const p = (route && route.params) || {};
+  const ref =
+    p.ref ||
+    (p.args && p.args.ref) ||
+    (args && args.ref) ||
+    ((route && route.args && route.args.ref) || "");
+  const html = await fetchText(ref);
+  const titleM = html.match(/<meta property="og:title" content="([^"]+)"/i) || html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i);
+  let title = titleM ? clean(titleM[1]) : ref;
+  title = title.replace(/^Ver online gratis\s+/i, "").replace(/^Ver\s+/i, "").replace(/\s+\|\s*Cinecalidad.*$/i, "").replace(/ ⭐ .*$/, "").trim();
+  const posterM = html.match(/<meta property="og:image" content="([^"]+)"/i);
+  const kind = ref.indexOf("/ver-pelicula/") !== -1 ? "movie" : "series";
+  const slug = ref.split("/").filter(Boolean).pop() || "";
+  const actors = castItemsFromElenco(html);
+  const children = [{ type: "Text", text: title, style: "h1" }];
+  if (posterM) children.push({ type: "Image", url: clean(posterM[1]), width: 200, height: 320, borderRadius: "small" });
+  children.push({
+    type: "Button",
+    label: "▶ Abrir",
+    variant: "primary",
+    onTap: { go: { title: { ref, kind, id: slug, title } } },
+  });
+  if (actors.length) {
+    children.push({ type: "Text", text: "⭐ Actores — toca uno para ver sus películas y series:", style: "h3" });
+    for (const a of actors) {
+      children.push({
+        type: "Button",
+        label: "⭐ " + a.name,
+        onTap: { go: { browse: { ref: "/reparto/" + a.slug + "/", title: a.name } } },
+      });
+    }
+  }
+  return { type: "SingleChildScrollView", children: [{ type: "Column", padding: 16, gap: 12, children }] };
+}
+
+export async function screenEvent() {
+  return null;
 }
 
 export async function details(ref) {

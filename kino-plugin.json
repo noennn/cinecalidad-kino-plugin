@@ -1,7 +1,7 @@
 {
   "id": "cinecalidad",
   "name": "Cinecalidad",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "apiVersion": 14,
   "entry": "plugin.js",
   "description": "Películas y series en español latino desde cinecalidad.am",
@@ -19,8 +19,12 @@
     "home",
     "browse",
     "episodes",
-    "resolve"
+    "resolve",
+    "screen"
   ],
+  "screen": {
+    "label": "Ficha"
+  },
   "browser": true,
   "streamHosts": "any",
   "color": "#FFBF47"
